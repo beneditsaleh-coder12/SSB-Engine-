@@ -1,0 +1,14 @@
+add_library(SSB.Memory SHARED 
+private/Memory.cpp  
+private/LinearAllocator.cpp
+private/MemoryTracker.cpp
+)
+target_compile_definitions(SSB.Memory PRIVATE SSB_MEMORY_BUILD )
+
+target_include_directories(SSB.Memory PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include )
+
+set_target_properties(SSB.Memory PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)

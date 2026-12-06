@@ -1,0 +1,10 @@
+add_library(SSB.Core SHARED Private/Core.cpp)
+target_compile_definitions(SSB.Core PRIVATE SSB_CORE_BUILD )
+target_include_directories(SSB.Core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+target_compile_features(SSB.Core PUBLIC cxx_std_23)
+
+set_target_properties(SSB.Core PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)

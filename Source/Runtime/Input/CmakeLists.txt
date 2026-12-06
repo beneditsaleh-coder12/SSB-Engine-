@@ -1,0 +1,19 @@
+add_library(SSB.Input SHARED Private/Input.cpp Private/TouchSystem.cpp Private/VirtualJoystick.cpp Private/VirtualButton.cpp Private/InputActionMap.cpp)
+target_compile_definitions(SSB.Input PRIVATE SSB_INPUT_BUILD )
+
+target_include_directories(SSB.Input PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+
+target_link_libraries(SSB.Input PUBLIC SDL3::SDL3 )
+
+set_target_properties(SSB.Input PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)
+
+add_custom_command(TARGET SSB.Input POST_BUILD 
+COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+$<TARGET_FILE:SDL3::SDL3>
+$<TARGET_FILE_DIR:SSB.Input>
+)
+

@@ -1,0 +1,18 @@
+add_library(SSB.Jobs SHARED 
+    Private/JobGroup.cpp
+    Private/JobSystem.cpp
+
+ )
+target_compile_definitions(SSB.Jobs PRIVATE SSB_JOBS_BUILD )
+
+target_include_directories(SSB.Jobs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include )
+
+find_package(Threads REQUIRED)
+
+target_link_libraries(SSB.Jobs PRIVATE Threads::Threads)
+
+set_target_properties(SSB.Jobs PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)

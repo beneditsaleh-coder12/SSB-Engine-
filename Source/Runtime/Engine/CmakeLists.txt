@@ -1,0 +1,52 @@
+add_library(SSB.Engine SHARED
+    Private/Engine.cpp
+)
+
+target_compile_definitions(SSB.Engine
+    PRIVATE
+        SSB_ENGINE_BUILD
+)
+
+target_include_directories(SSB.Engine
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/Include
+)
+
+target_compile_features(SSB.Engine
+    PUBLIC
+        cxx_std_23
+
+)
+
+target_link_libraries(SSB.Engine
+    PUBLIC
+        SSB.Core
+        SSB.Platform
+        SSB.Memory
+        SSB.Logger
+        SSB.Math
+        SSB.Window
+        SSB.Input
+        SSB.Events
+        SSB.Jobs
+        SSB.Renderer
+        SSB.Scene
+        SSB.Lighting
+        SSB.Time
+        SSB.Assets
+        SSB.Resources
+        SSB.Physics
+        SSB.AI
+        SSB.Animation
+        SSB.Audio
+        SSB.Scripting
+    PRIVATE
+        SDL3::SDL3
+
+)
+
+set_target_properties(SSB.Engine PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)

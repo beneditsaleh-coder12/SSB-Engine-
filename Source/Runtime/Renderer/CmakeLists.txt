@@ -1,0 +1,42 @@
+add_library(SSB.Renderer SHARED
+    Private/VertexBuffer.cpp
+    Private/IndexBuffer.cpp
+    Private/VertexArray.cpp
+    Private/VertexBufferLayout.cpp
+    Private/UniformBuffer.cpp
+    Private/StorageBuffer.cpp
+
+    Private/Shader.cpp
+    Private/ShaderProgram.cpp
+
+    Private/ShaderLibrary.cpp
+    Private/ShaderUniform.cpp
+
+    Private/Texture.cpp
+    Private/Texture2D.cpp
+    Private/Cubemap.cpp
+    Private/Sampler.cpp
+
+    Private/FrameBuffer.cpp
+    Private/RenderBuffer.cpp
+
+    Private/RenderCommand.cpp
+    Private/RenderState.cpp
+    Private/Renderer2D.cpp
+    Private/Renderer3D.cpp
+
+    Private/Renderer.cpp
+ )
+
+target_include_directories(SSB.Renderer
+    PUBLIC
+       ${CMAKE_CURRENT_SOURCE_DIR}/Include
+)
+
+target_link_libraries(SSB.Renderer
+    PUBLIC GLAD
+)
+
+target_compile_definitions(SSB.Renderer
+    PRIVATE SSB_RENDERER_BUILD
+)

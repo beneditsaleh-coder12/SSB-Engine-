@@ -1,0 +1,14 @@
+add_library(SSB.Assets SHARED Private/Asset.cpp
+    Private/AssetRegistry.cpp
+    Private/BinaryAsset.cpp
+    Private/AssetManager.cpp
+ )
+target_compile_definitions(SSB.Assets PRIVATE SSB_ASSETS_BUILD )
+
+target_include_directories(SSB.Assets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include )
+
+set_target_properties(SSB.Assets PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)

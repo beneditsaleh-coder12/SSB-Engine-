@@ -1,0 +1,26 @@
+add_library(SSB.Scene SHARED
+    Private/Scene.cpp
+    Private/SceneEntity.cpp
+)
+
+target_compile_definitions(SSB.Scene
+    PRIVATE SSB_SCENE_BUILD
+)
+
+target_include_directories(SSB.Scene
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/Include
+)
+
+target_link_libraries(SSB.Scene
+    PUBLIC
+        SSB.Math
+        SSB.Camera
+)
+
+
+set_target_properties(SSB.Scene PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)

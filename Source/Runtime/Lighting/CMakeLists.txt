@@ -1,0 +1,5 @@
+add_library(SSB.Lighting SHARED Private/LightingSystem.cpp)
+target_compile_definitions(SSB.Lighting PRIVATE SSB_LIGHTING_BUILD)
+target_include_directories(SSB.Lighting PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+target_compile_features(SSB.Lighting PUBLIC cxx_std_23)
+target_link_libraries(SSB.Lighting PUBLIC SSB.Scene SSB.Math)

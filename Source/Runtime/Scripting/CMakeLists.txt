@@ -1,0 +1,5 @@
+add_library(SSB.Scripting SHARED Private/ScriptSystem.cpp)
+target_compile_definitions(SSB.Scripting PRIVATE SSB_SCRIPTING_BUILD)
+target_include_directories(SSB.Scripting PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+target_compile_features(SSB.Scripting PUBLIC cxx_std_23)
+target_link_libraries(SSB.Scripting PUBLIC SSB.Scene)

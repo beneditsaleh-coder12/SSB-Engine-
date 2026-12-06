@@ -1,0 +1,10 @@
+add_library(SSB.Logger SHARED private/Logger.cpp )
+target_compile_definitions(SSB.Logger PRIVATE SSB_LOGGER_BUILD )
+
+target_include_directories(SSB.Logger PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include )
+
+set_target_properties(SSB.Logger PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)

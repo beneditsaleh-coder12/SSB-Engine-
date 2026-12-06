@@ -1,0 +1,25 @@
+add_library(SSB.Window SHARED Private/Window.cpp)
+target_compile_definitions(SSB.Window PRIVATE SSB_WINDOW_BUILD )
+
+target_include_directories(SSB.Window PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+
+target_link_libraries(SSB.Window PUBLIC SDL3::SDL3
+PRIVATE
+GLAD
+)
+
+if(WIN32)
+    target_link_libraries(SSB.Window PRIVATE user32 gdi32 opengl32)
+endif()
+
+set_target_properties(SSB.Window PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)
+
+add_custom_command(TARGET SSB.Window POST_BUILD 
+COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+$<TARGET_FILE:SDL3::SDL3>
+$<TARGET_FILE_DIR:SSB.Window>
+)

@@ -1,0 +1,5 @@
+add_library(SSB.Animation SHARED Private/AnimationSystem.cpp Private/AnimationClipIO.cpp)
+target_compile_definitions(SSB.Animation PRIVATE SSB_ANIMATION_BUILD)
+target_include_directories(SSB.Animation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+target_compile_features(SSB.Animation PUBLIC cxx_std_23)
+target_link_libraries(SSB.Animation PUBLIC SSB.Math SSB.Scene)

@@ -1,0 +1,5 @@
+add_library(SSB.Camera SHARED Private/Camera.cpp)
+target_compile_definitions(SSB.Camera PRIVATE SSB_CAMERA_BUILD)
+target_include_directories(SSB.Camera PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+target_compile_features(SSB.Camera PUBLIC cxx_std_23)
+target_link_libraries(SSB.Camera PUBLIC SSB.Math)

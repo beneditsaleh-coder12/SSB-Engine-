@@ -1,0 +1,40 @@
+#include <SSB/UI/Widgets.h>
+#include <algorithm>
+namespace SSB::UI {
+bool SWidget::Contains(Vec2 p)const noexcept{return p.X>=m_Geometry.X&&p.Y>=m_Geometry.Y&&p.X<=m_Geometry.X+m_Geometry.W&&p.Y<=m_Geometry.Y+m_Geometry.H;}
+void SWidget::Arrange(Rect r){m_Geometry=r;if(m_Visible)OnArrange();}
+void SWidget::OnArrange(){for(auto& c:m_Children)if(c)c->Arrange(m_Geometry);}
+Vec2 SWidget::DesiredSize()const{return {};}
+void SWidget::OnPaint(DrawList&,const Theme&)const{}
+bool SWidget::OnEvent(const Event&){return false;}
+void SWidget::Paint(DrawList& d,const Theme& t)const{if(!m_Visible)return;OnPaint(d,t);for(const auto& c:m_Children)if(c)c->Paint(d,t);}
+bool SWidget::DispatchEvent(const Event& e){if(!m_Visible||!m_Enabled)return false;if(e.Type==EventType::PointerMove)m_Hovered=Contains(e.Pointer);for(auto it=m_Children.rbegin();it!=m_Children.rend();++it)if(*it&&(*it)->DispatchEvent(e))return true;return OnEvent(e);}
+void SWidgetTree::DispatchEvent(const Event& e){if(m_Root)m_Root->DispatchEvent(e);}
+void SWidgetTree::Paint(Rect r,DrawList& d,const Theme& t)const{if(m_Root){const float width=r.W,height=r.H;const Vec2 desired=m_Root->DesiredSize();if(desired.X>0&&desired.Y>0){r.W=std::min(width,desired.X);r.H=std::min(height,desired.Y);r.X+=(width-r.W)*.5f;r.Y+=(height-r.H)*.5f;}m_Root->Arrange(r);m_Root->Paint(d,t);}}
+Vec2 STextBlock::DesiredSize()const{return {static_cast<float>(m_Text.size())*m_FontSize*.62f,m_FontSize*1.6f};}
+void STextBlock::OnPaint(DrawList& d,const Theme& t)const{d.Text({m_Geometry.X,m_Geometry.Y},m_Text,t.Text,m_FontSize);}
+void SButton::OnPaint(DrawList& d,const Theme& t)const{d.FillRect(m_Geometry,m_Pressed?t.Accent:(m_Hovered?t.Hover:t.Control));d.StrokeRect(m_Geometry,t.Border,1);d.Text({m_Geometry.X+12,m_Geometry.Y+(m_Geometry.H-14)*.5f},m_Label,t.Text,14);}
+bool SButton::OnEvent(const Event& e){if(e.Type==EventType::PointerDown&&Contains(e.Pointer)){m_Pressed=true;return true;}if(e.Type==EventType::PointerUp&&m_Pressed){m_Pressed=false;if(Contains(e.Pointer)&&m_Callback)m_Callback();return true;}return false;}
+void SCheckBox::OnPaint(DrawList& d,const Theme& t)const{const float y=m_Geometry.Y+(m_Geometry.H-18.0f)*.5f;Rect box{m_Geometry.X,y,18,18};d.FillRect(box,t.Control);d.StrokeRect(box,m_Hovered?t.Accent:t.Border,1);if(m_Checked)d.FillRect({box.X+4,box.Y+4,10,10},t.Accent);d.Text({m_Geometry.X+28,y+3},m_Label,t.Text,13);}
+bool SCheckBox::OnEvent(const Event& e){if(e.Type==EventType::PointerDown&&Contains(e.Pointer)){m_Armed=true;return true;}if(e.Type==EventType::PointerUp&&m_Armed){m_Armed=false;if(Contains(e.Pointer)){m_Checked=!m_Checked;if(m_Callback)m_Callback(m_Checked);}return true;}return false;}
+SSlider::SSlider(std::string label,float value,float minimum,float maximum):m_Label(std::move(label)),m_Minimum(std::min(minimum,maximum)),m_Maximum(std::max(minimum,maximum)){SetValue(value);}
+void SSlider::SetValue(float value){const float next=std::clamp(value,m_Minimum,m_Maximum);if(next==m_Value)return;m_Value=next;if(m_Callback)m_Callback(m_Value);}
+void SSlider::UpdateFromPointer(float x){const float span=std::max(m_Geometry.W-16.0f,1.0f);SetValue(m_Minimum+std::clamp((x-m_Geometry.X-8.0f)/span,0.0f,1.0f)*(m_Maximum-m_Minimum));}
+void SSlider::OnPaint(DrawList& d,const Theme& t)const{d.Text({m_Geometry.X,m_Geometry.Y},m_Label,t.Text,12);const float y=m_Geometry.Y+27.0f,w=std::max(m_Geometry.W-16.0f,1.0f);const float ratio=m_Maximum>m_Minimum?(m_Value-m_Minimum)/(m_Maximum-m_Minimum):0.0f;d.FillRect({m_Geometry.X+8,y+3,w,4},t.Control);d.FillRect({m_Geometry.X+8,y+3,w*ratio,4},t.Accent);d.FillRect({m_Geometry.X+4+w*ratio,y-2,8,14},m_Hovered||m_Dragging?t.Hover:t.Text);}
+bool SSlider::OnEvent(const Event& e){if(e.Type==EventType::PointerDown&&Contains(e.Pointer)){m_Dragging=true;UpdateFromPointer(e.Pointer.X);return true;}if(e.Type==EventType::PointerMove&&m_Dragging){UpdateFromPointer(e.Pointer.X);return true;}if(e.Type==EventType::PointerUp&&m_Dragging){UpdateFromPointer(e.Pointer.X);m_Dragging=false;return true;}return false;}
+void SProgressBar::SetProgress(float progress)noexcept{m_Progress=std::clamp(progress,0.0f,1.0f);}
+void SProgressBar::OnPaint(DrawList& d,const Theme& t)const{d.FillRect(m_Geometry,t.Control);d.FillRect({m_Geometry.X,m_Geometry.Y,m_Geometry.W*m_Progress,m_Geometry.H},t.Accent);d.StrokeRect(m_Geometry,t.Border,1);}
+void SComboBox::SetOptions(std::vector<std::string> options){m_Options=std::move(options);if(m_Options.empty())m_Selected=0;else m_Selected=std::min(m_Selected,m_Options.size()-1);}
+void SComboBox::SetSelectedIndex(std::size_t index){if(m_Options.empty())return;const auto next=std::min(index,m_Options.size()-1);if(next==m_Selected)return;m_Selected=next;if(m_Callback)m_Callback(m_Selected);}
+const std::string& SComboBox::GetSelectedOption()const noexcept{static const std::string empty;return m_Options.empty()?empty:m_Options[m_Selected];}
+void SComboBox::OnPaint(DrawList& d,const Theme& t)const{d.FillRect(m_Geometry,m_Hovered?t.Hover:t.Control);d.StrokeRect(m_Geometry,t.Border,1);d.Text({m_Geometry.X+10,m_Geometry.Y+(m_Geometry.H-13)*.5f},GetSelectedOption().empty()?"Select...":GetSelectedOption(),t.Text,13);d.Text({m_Geometry.X+m_Geometry.W-20,m_Geometry.Y+(m_Geometry.H-13)*.5f},"v",t.Muted,13);}
+bool SComboBox::OnEvent(const Event& e){if(e.Type==EventType::PointerUp&&Contains(e.Pointer)&&!m_Options.empty()){SetSelectedIndex((m_Selected+1)%m_Options.size());return true;}return false;}
+void SEditableTextBox::OnPaint(DrawList& d,const Theme& t)const{d.FillRect(m_Geometry,t.Control);d.StrokeRect(m_Geometry,m_Focused?t.Accent:t.Border,m_Focused?2:1);d.Text({m_Geometry.X+9,m_Geometry.Y+(m_Geometry.H-13)*.5f},m_Value.empty()?m_Hint:m_Value,m_Value.empty()?t.Muted:t.Text,13);}
+bool SEditableTextBox::OnEvent(const Event& e){if(e.Type==EventType::PointerDown){m_Focused=Contains(e.Pointer);return m_Focused;}if(!m_Focused)return false;if(e.Type==EventType::TextInput){m_Value+=e.Text;return true;}if(e.Type==EventType::Backspace){if(!m_Value.empty())m_Value.pop_back();return true;}return e.Type==EventType::Enter;}
+void SBorder::OnPaint(DrawList& d,const Theme& t)const{d.FillRect(m_Geometry,m_Background);d.StrokeRect(m_Geometry,t.Border,1);}
+void SBorder::OnArrange(){for(auto& c:m_Children)if(c)c->Arrange({m_Geometry.X+m_Padding,m_Geometry.Y+m_Padding,std::max(0.0f,m_Geometry.W-2*m_Padding),std::max(0.0f,m_Geometry.H-2*m_Padding)});}
+void SVerticalBox::OnArrange(){auto n=m_Children.size();if(!n)return;float gaps=m_Spacing*static_cast<float>(n-1),fixed=0,weight=0;for(std::size_t i=0;i<n;++i){float f=i<m_Fill.size()?m_Fill[i]:0;if(f>0)weight+=f;else if(m_Children[i])fixed+=m_Children[i]->DesiredSize().Y;}float y=m_Geometry.Y;for(std::size_t i=0;i<n;++i){auto& c=m_Children[i];if(!c)continue;float f=i<m_Fill.size()?m_Fill[i]:0,h=f>0&&weight>0?(m_Geometry.H-fixed-gaps)*f/weight:c->DesiredSize().Y;c->Arrange({m_Geometry.X,y,m_Geometry.W,std::max(0.0f,h)});y+=h+m_Spacing;}}
+void SHorizontalBox::OnArrange(){auto n=m_Children.size();if(!n)return;float gaps=m_Spacing*static_cast<float>(n-1),fixed=0,weight=0;for(std::size_t i=0;i<n;++i){float f=i<m_Fill.size()?m_Fill[i]:0;if(f>0)weight+=f;else if(m_Children[i])fixed+=m_Children[i]->DesiredSize().X;}float x=m_Geometry.X;for(std::size_t i=0;i<n;++i){auto& c=m_Children[i];if(!c)continue;float f=i<m_Fill.size()?m_Fill[i]:0,w=f>0&&weight>0?(m_Geometry.W-fixed-gaps)*f/weight:c->DesiredSize().X;c->Arrange({x,m_Geometry.Y,std::max(0.0f,w),m_Geometry.H});x+=w+m_Spacing;}}
+void SWindow::OnArrange(){if(!m_Children.empty()&&m_Children[0])m_Children[0]->Arrange({m_Geometry.X+16,m_Geometry.Y+54,std::max(0.0f,m_Geometry.W-32),std::max(0.0f,m_Geometry.H-70)});}
+void SWindow::OnPaint(DrawList& d,const Theme& t)const{d.FillRect(m_Geometry,t.Window);d.StrokeRect(m_Geometry,t.Border,1);d.FillRect({m_Geometry.X,m_Geometry.Y,m_Geometry.W,42},t.Header);d.FillRect({m_Geometry.X,m_Geometry.Y+40,m_Geometry.W,2},t.Accent);d.Text({m_Geometry.X+16,m_Geometry.Y+13},m_Title,t.Text,16);}
+}

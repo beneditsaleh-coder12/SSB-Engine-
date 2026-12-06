@@ -1,0 +1,18 @@
+add_library(SSB.Events SHARED Private/EventManager.cpp Private/EventBus.cpp)
+target_compile_definitions(SSB.Events PRIVATE SSB_EVENTS_BUILD )
+
+target_include_directories(SSB.Events PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+
+target_link_libraries(SSB.Events PUBLIC SDL3::SDL3 )
+
+set_target_properties(SSB.Events PROPERTIES 
+CMAKE_CXX_STANDARD 23
+CMAKE_CXX_STANDARD_REQUIRED ON
+CMAKE_CXX_EXTENSIONS OFF
+)
+
+add_custom_command(TARGET SSB.Events POST_BUILD 
+COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+$<TARGET_FILE:SDL3::SDL3>
+$<TARGET_FILE_DIR:SSB.Events>
+)

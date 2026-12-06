@@ -1,0 +1,9 @@
+add_library(SSB.Platform SHARED Private/Platform.cpp)
+
+target_compile_definitions(SSB.Platform PRIVATE SSB_PLATFORM_BUILD)
+
+target_include_directories(SSB.Platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
+
+target_compile_features(SSB.Platform PUBLIC cxx_std_23)
+
+target_link_libraries(SSB.Platform PUBLIC SDL3::SDL3)
